@@ -7,6 +7,9 @@ import { InstructionInput } from './InstructionInput';
 import { SutViewer } from './SutViewer';
 import { LogPanel } from './LogPanel';
 
+const VERSION = import.meta.env.VITE_PIZARRA_VERSION ?? 'v1';
+const IS_V2 = VERSION === 'v2';
+
 export const PizarraBoard: React.FC = () => {
   const {
     messages,
@@ -88,8 +91,22 @@ export const PizarraBoard: React.FC = () => {
         }}
       >
         <div>
-          <h1 style={{ fontSize: '1.4rem', fontWeight: 800, margin: 0 }}>
+          <h1 style={{ fontSize: '1.4rem', fontWeight: 800, margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
             🖊️ Pizarra Interactiva QA
+            <span
+              style={{
+                fontSize: '0.65rem',
+                fontWeight: 700,
+                background: IS_V2 ? '#7c3aed' : 'rgba(255,255,255,.2)',
+                color: '#fff',
+                borderRadius: 4,
+                padding: '2px 7px',
+                letterSpacing: '0.05em',
+                verticalAlign: 'middle',
+              }}
+            >
+              {IS_V2 ? '🎤 v2.0' : 'v1.0'}
+            </span>
           </h1>
           <p style={{ fontSize: '0.78rem', opacity: 0.7, margin: 0 }}>
             Automatización conversacional de pruebas con Inteligencia Artificial

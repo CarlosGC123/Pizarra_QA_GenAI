@@ -1,4 +1,7 @@
-import React, { useState, useRef, KeyboardEvent } from 'react';
+import React, { useState, useRef, KeyboardEvent, useCallback } from 'react';
+import { VoiceInputButton } from './VoiceInputButton';
+
+const IS_V2 = import.meta.env.VITE_PIZARRA_VERSION === 'v2';
 
 interface Props {
   onSend: (instruction: string) => void;
@@ -48,13 +51,31 @@ export const InstructionInput: React.FC<Props> = ({ onSend, isProcessing, isConn
     if (e.key === 'Escape') setShowSuggestions(false);
   };
 
-  const handleSend = () => {
+  const handleSend = useCallback(() => {
     const trimmed = value.trim();
     if (!trimmed || isProcessing || !isConnected) return;
     onSend(trimmed);
     setValue('');
     setShowSuggestions(false);
-  };
+  }, [value, isProcessing, isConnected, onSend]);
+
+  // Voice: interim transcript updates the input live; final transcript sends immediately
+  const handleInterimTranscript = useCallback((text: string) => {
+    setValue(text);
+    setShowSuggestions(false);
+  }, []);
+
+  const handleFinalTranscript = useCallback(
+    (text: string) => {
+      setValue(text);
+      setShowSuggestions(false);
+      if (text.trim() && isConnected && !isProcessing) {
+        onSend(text.trim());
+        setValue('');
+      }
+    },
+    [isConnected, isProcessing, onSend],
+  );
 
   const pickSuggestion = (s: string) => {
     setValue(s);
@@ -127,6 +148,8 @@ export const InstructionInput: React.FC<Props> = ({ onSend, isProcessing, isConn
               ? '⚠️ Inicia una sesión para comenzar...'
               : isProcessing
               ? '⏳ Procesando instrucción...'
+              : IS_V2
+              ? '🎤 Pulsa el micrófono para hablar, o escribe aquí... (Enter para enviar)'
               : '🗣️ Escribe tu instrucción en lenguaje natural... (Enter para enviar)'
           }
           disabled={!isConnected || isProcessing}
@@ -162,10 +185,21 @@ export const InstructionInput: React.FC<Props> = ({ onSend, isProcessing, isConn
         >
           {isProcessing ? '⏳' : '▶ Enviar'}
         </button>
+
+        {/* Voice button — only rendered in v2 */}
+        {IS_V2 && (
+          <VoiceInputButton
+            onTranscript={handleFinalTranscript}
+            onInterimTranscript={handleInterimTranscript}
+            disabled={!isConnected || isProcessing}
+          />
+        )}
       </div>
 
       <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: 4, paddingLeft: 2 }}>
-        💡 Tip: Enter para enviar · Shift+Enter para nueva línea · Escribe para ver sugerencias
+        {IS_V2
+          ? '💡 Tip: Enter para enviar · Shift+Enter para nueva línea · 🎤 para hablar'
+          : '💡 Tip: Enter para enviar · Shift+Enter para nueva línea · Escribe para ver sugerencias'}
       </div>
     </div>
   );
