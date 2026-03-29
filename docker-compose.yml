@@ -1,0 +1,60 @@
+version: '3.9'
+
+services:
+  # ── Sistema Sujeto a Prueba (SUT) ───────────────────────
+  sut:
+    build:
+      context: ./sut
+      dockerfile: Dockerfile
+    container_name: pizarra-sut
+    ports:
+      - "4000:4000"
+    environment:
+      - SUT_PORT=4000
+    restart: unless-stopped
+    networks:
+      - pizarra-net
+
+  # ── Backend NestJS ───────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: pizarra-backend
+    ports:
+      - "3001:3001"
+    environment:
+      - PORT=3001
+      - FRONTEND_URL=http://localhost:3000
+      - SUT_URL=http://sut:4000
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - PLAYWRIGHT_HEADLESS=true
+    depends_on:
+      - sut
+    restart: unless-stopped
+    networks:
+      - pizarra-net
+    # Playwright necesita estas capabilities para Chromium headless
+    cap_add:
+      - SYS_ADMIN
+    shm_size: '2gb'
+
+  # ── Frontend React ───────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: pizarra-frontend
+    ports:
+      - "3000:80"
+    environment:
+      - VITE_BACKEND_URL=http://localhost:3001
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - pizarra-net
+
+networks:
+  pizarra-net:
+    driver: bridge
