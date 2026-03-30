@@ -1,177 +1,99 @@
-# ??? Pizarra Interactiva QA
+ï»¿# Pizarra Interactiva QA
 
-Una herramienta que permite a un QA interactuar con una aplicación web usando **lenguaje natural** — sin escribir código. Tú le dices qué quieres validar, la IA lo entiende y lo ejecuta automáticamente sobre el navegador.
+Herramienta de automatizacion QA controlada por voz e IA. Escribe o habla una instruccion en lenguaje natural y el sistema la ejecuta automaticamente sobre el sitio web de prueba.
 
 ---
 
-## ¿Cómo funciona?
+## Requisitos previos
 
+- Node.js 18+
+- npm 9+
+- Una API Key de OpenAI (GPT-4o)
+
+---
+
+## Configuracion inicial
+
+1. Crea el archivo `.env` en la raiz del proyecto:
+
+```env
+OPENAI_API_KEY=sk-...
+FRONTEND_URL=http://localhost:3000
+PORT=3001
 ```
-Tú escribes ?  "Valida que el título dice Bienvenido a ShopDemo"
-                            ?
-                   La IA interpreta tu instrucción
-                            ?
-              Playwright la ejecuta en el navegador real
-                            ?
-         Resultado inmediato + captura de pantalla automática
-```
 
----
-
-## Requisitos
-
-- **Node.js** v18 o superior ? https://nodejs.org
-- **Cuenta OpenAI** con acceso a GPT-4o ? https://platform.openai.com/api-keys
-- **Git**
-
----
-
-## Instalación (3 pasos)
-
-### Paso 1 — Clonar y entrar al proyecto
+2. Instala dependencias en cada carpeta:
 
 ```bash
-git clone https://github.com/CarlosGC123/PizarraInteractivaQA.git
-cd PizarraInteractivaQA
-```
-
-### Paso 2 — Configurar la API Key de OpenAI
-
-Crea el archivo `.env` en la raíz del proyecto:
-
-```bash
-# Windows PowerShell
-Copy-Item .env.example .env
-```
-
-Abre `.env` y reemplaza el valor con tu clave de OpenAI:
-
-```
-OPENAI_API_KEY=sk-xxxxxxxxxxxxxxxxxxxxxxxx
-```
-
-### Paso 3 — Instalar dependencias
-
-```bash
-cd backend  ;  npm install
-cd ../frontend  ;  npm install
-cd ../sut  ;  npm install
+cd backend   && npm install
+cd ../frontend && npm install
+cd ../sut    && npm install
 ```
 
 ---
 
-## Ejecutar el sistema
+## Levantar el sistema (3 terminales)
 
-Abre **3 terminales** y ejecuta uno en cada una:
+| Terminal | Carpeta      | Comando            | Puerto |
+|----------|--------------|--------------------|--------|
+| 1        | `sut/`       | `npm start`        | 4000   |
+| 2        | `backend/`   | `npm run start:dev`| 3001   |
+| 3        | `frontend/`  | `npm run dev`      | 3000   |
 
-**Terminal 1 — Tienda demo (SUT):**
-```bash
-cd sut
-npm start
-# Disponible en http://localhost:4000
-```
-
-**Terminal 2 — Backend (API + IA):**
-```bash
-cd backend
-npm run start:dev
-# Disponible en http://localhost:3001
-```
-
-**Terminal 3 — Pizarra (Interfaz):**
-```bash
-cd frontend
-npm run dev
-# Disponible en http://localhost:3000
-```
-
-Luego abre tu navegador en **http://localhost:3000** ??
+Abre `http://localhost:3000` en tu navegador.
 
 ---
 
-## Cómo usar la Pizarra
+## Como usarlo
 
-1. Ingresa la URL del SUT en el campo superior (por defecto ya tiene `http://localhost:4000`)
-2. Haz clic en **"? Iniciar sesión"** — el sistema abre la tienda demo automáticamente
-3. Escribe tu instrucción en el cuadro inferior y presiona Enter
+1. En el campo **URL del SUT** ingresa `http://localhost:4000` y presiona **Conectar**.
+2. Escribe o dicta una instruccion en lenguaje natural.
+3. El sistema la interpreta, la ejecuta en el navegador y muestra el resultado.
 
----
+### Ejemplos de instrucciones
 
-## Instrucciones de ejemplo
-
-| Lo que quieres hacer | Instrucción de ejemplo |
-|---|---|
-| Validar un texto | `Valida que el título dice "Bienvenido a ShopDemo"` |
-| Ir a otra sección | `Ve a la sección de Productos` |
-| Hacer clic | `Haz clic en el botón "Ver Productos"` |
-| Llenar un campo | `Escribe "admin@shopdemo.com" en el campo de correo` |
-| Ver si algo existe | `Verifica que el botón de Iniciar Sesión está visible` |
-| Leer un valor | `Dime cuál es el precio de la Laptop Pro X1` |
-| Iniciar sesión | `Inicia sesión con admin@shopdemo.com y contraseña admin123` |
-| Tomar captura | `Toma una captura de pantalla` |
-| Validar la URL | `Verifica que la URL contiene "localhost:4000"` |
-| Validar título | `Comprueba que el título de la página dice "ShopDemo"` |
+| Instruccion                                    | Que hace                                      |
+|------------------------------------------------|-----------------------------------------------|
+| `Ve a la tienda`                               | Navega a la pagina de productos               |
+| `Haz clic en el boton de login`                | Click sobre `#btn-login`                      |
+| `Inicia sesion con admin y 1234`               | Rellena usuario, contrasena y envia el form   |
+| `Agrega la laptop al carrito`                  | Localiza el producto y lo agrega              |
+| `Verifica que el titulo diga Bienvenido`        | Asercion sobre el texto visible               |
+| `Toma una captura de pantalla`                 | Devuelve screenshot del estado actual         |
+| `Ve a ofertas`                                 | Navega a `#page-offers`                       |
+| `Agrega la auriculares a la lista de deseos`   | Click en `#btn-wish-5`                        |
 
 ---
 
-## La tienda demo (SUT)
+## Paginas del sitio de prueba (ShopDemo)
 
-Es una tienda llamada **ShopDemo** creada para ser probada. Tiene:
-
-- **Inicio** — título, estadísticas y productos destacados
-- **Productos** — catálogo con búsqueda y filtros
-- **Carrito** — agregar, quitar y vaciar productos
-- **Login** — usuario: `admin@shopdemo.com` / contraseña: `admin123`
-- **Registro** — formulario con validaciones
-- **Dashboard** — historial de pedidos del usuario
+| Ancla            | Descripcion                              |
+|------------------|------------------------------------------|
+| `#page-home`     | Inicio                                   |
+| `#page-products` | Catalogo de productos                    |
+| `#page-cart`     | Carrito de compras                       |
+| `#page-login`    | Login (`admin` / `1234`)                 |
+| `#page-register` | Registro de usuario                      |
+| `#page-dashboard`| Panel post-login                         |
+| `#page-offers`   | Ofertas con precios rebajados            |
+| `#page-wishlist` | Lista de deseos                          |
+| `#page-contact`  | Formulario de contacto                   |
+| `#page-profile`  | Perfil de usuario (requiere login)       |
 
 ---
 
-## Ver reportes
+## Reportes
 
-Al terminar tu sesión puedes ver el reporte generado por la IA en:
+Una vez terminada la sesion los reportes estan disponibles via REST:
 
 ```
-http://localhost:3001/reports
-http://localhost:3001/reports/{sessionId}
-```
-
-Incluye: acciones ejecutadas, aserciones exitosas/fallidas, % de éxito y un resumen redactado por la IA.
-
----
-
-## Estructura del proyecto
-
-```
-PizarraInteractivaQA/
-+-- frontend/     ? Interfaz de la Pizarra (React + Vite)
-+-- backend/      ? Servidor API + Motor IA + Playwright (NestJS)
-+-- sut/          ? Tienda demo para probar (Express + HTML)
-+-- .env.example  ? Plantilla de variables de entorno
-+-- docker-compose.yml
+GET http://localhost:3001/reports
+GET http://localhost:3001/reports/:sessionId
 ```
 
 ---
 
-## Con Docker (opcional)
+## Documentacion tecnica
 
-```bash
-# Asegúrate de tener el .env configurado primero
-docker-compose up --build
-```
-
----
-
-## Problemas frecuentes
-
-**El frontend no conecta con el backend**
-? Verifica que el backend esté corriendo en el puerto 3001.
-
-**Error de scripts en PowerShell**
-? Ejecuta: `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser`
-
-**La IA dice "No pude interpretar la instrucción"**
-? Sé más específico. En vez de "valida el texto" escribe "valida que el elemento con el título principal dice Bienvenido".
-
-**Playwright no encuentra el elemento**
-? Verifica que el SUT esté corriendo en `http://localhost:4000` antes de iniciar sesión en la Pizarra.
+Para entender la arquitectura, los patrones de diseno y las decisiones tecnicas consulta:  
+[docs/README.TECHNICAL.md](docs/README.TECHNICAL.md)

@@ -69,7 +69,7 @@ export const PizarraBoard: React.FC = () => {
     <div
       style={{
         display: 'grid',
-        gridTemplateColumns: '1fr 1fr',
+        gridTemplateColumns: '28fr 72fr',
         gridTemplateRows: 'auto 1fr auto',
         height: '100vh',
         background: '#f8fafc',

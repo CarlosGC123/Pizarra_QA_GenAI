@@ -58,7 +58,7 @@ export const SutViewer: React.FC<Props> = ({ screenshot, onRefresh, isConnected 
       <div
         style={{
           flex: 1,
-          overflow: 'auto',
+          overflow: 'hidden',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -70,8 +70,9 @@ export const SutViewer: React.FC<Props> = ({ screenshot, onRefresh, isConnected 
             src={`data:image/png;base64,${screenshot}`}
             alt="Estado actual del SUT"
             style={{
-              maxWidth: '100%',
-              height: 'auto',
+              width: '100%',
+              height: '100%',
+              objectFit: 'contain',
               display: 'block',
               boxShadow: '0 4px 16px rgba(0,0,0,.15)',
             }}

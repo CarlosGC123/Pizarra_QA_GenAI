@@ -1,4 +1,4 @@
-import React, { useState, useRef, KeyboardEvent, useCallback } from 'react';
+import React, { useState, useRef, KeyboardEvent, useCallback, useEffect } from 'react';
 import { VoiceInputButton } from './VoiceInputButton';
 
 const IS_V2 = import.meta.env.VITE_PIZARRA_VERSION === 'v2';
@@ -30,6 +30,12 @@ export const InstructionInput: React.FC<Props> = ({ onSend, isProcessing, isConn
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [filteredSuggestions, setFilteredSuggestions] = useState<string[]>([]);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  // Refs para que los callbacks de voz lean siempre el valor actual sin ser obsoletos
+  const isProcessingRef = useRef(isProcessing);
+  const isConnectedRef = useRef(isConnected);
+  useEffect(() => { isProcessingRef.current = isProcessing; }, [isProcessing]);
+  useEffect(() => { isConnectedRef.current = isConnected; }, [isConnected]);
 
   const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const v = e.target.value;
@@ -69,12 +75,13 @@ export const InstructionInput: React.FC<Props> = ({ onSend, isProcessing, isConn
     (text: string) => {
       setValue(text);
       setShowSuggestions(false);
-      if (text.trim() && isConnected && !isProcessing) {
+      // Leer refs para evitar closures obsoletos (isProcessing puede ser stale)
+      if (text.trim() && isConnectedRef.current && !isProcessingRef.current) {
         onSend(text.trim());
         setValue('');
       }
     },
-    [isConnected, isProcessing, onSend],
+    [onSend],
   );
 
   const pickSuggestion = (s: string) => {
@@ -198,7 +205,7 @@ export const InstructionInput: React.FC<Props> = ({ onSend, isProcessing, isConn
 
       <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: 4, paddingLeft: 2 }}>
         {IS_V2
-          ? '💡 Tip: Enter para enviar · Shift+Enter para nueva línea · 🎤 para hablar'
+          ? '💡 Tip: Enter para enviar · Shift+Enter para nueva línea · 🎤 un turno · 🎙️ Continuo para modo permanente'
           : '💡 Tip: Enter para enviar · Shift+Enter para nueva línea · Escribe para ver sugerencias'}
       </div>
     </div>

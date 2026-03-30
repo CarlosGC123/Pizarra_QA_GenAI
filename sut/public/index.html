@@ -205,6 +205,57 @@
     /* ── Loading ──────────────────────────── */
     .spinner { display: inline-block; width: 1.2rem; height: 1.2rem; border: 3px solid rgba(255,255,255,.3); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; vertical-align: middle; margin-right: .4rem; }
     @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Ofertas ─────────────────────────── */
+    .offer-card { position: relative; }
+    .offer-badge {
+      position: absolute; top: 0; right: 0;
+      background: var(--danger); color: #fff;
+      padding: .25rem .65rem; border-radius: 0 var(--radius) 0 var(--radius);
+      font-size: .78rem; font-weight: 700; z-index: 1;
+    }
+    .price-original { text-decoration: line-through; color: var(--text-muted); font-size: .95rem; margin-right: .3rem; }
+    .price-offer { font-size: 1.3rem; font-weight: 700; color: var(--danger); }
+
+    /* ── Wishlist ──────────────────────────── */
+    .btn-wish {
+      background: transparent; border: 2px solid var(--border);
+      color: var(--text-muted); border-radius: var(--radius);
+      padding: .35rem .7rem; cursor: pointer; font-size: 1rem;
+      transition: all .2s; line-height: 1;
+    }
+    .btn-wish.wished { background: #fee2e2; border-color: var(--danger); color: var(--danger); }
+    .empty-state { text-align: center; color: var(--text-muted); padding: 3rem 0; }
+
+    /* ── Reviews ─────────────────────────── */
+    .review { padding: .8rem 0; border-bottom: 1px solid var(--border); }
+    .review:last-child { border-bottom: none; }
+    .review-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: .3rem; }
+    .review-author { font-weight: 700; font-size: .9rem; }
+    .review-stars { color: var(--warning); font-size: .85rem; }
+    .review-date { color: var(--text-muted); font-size: .78rem; }
+    .review-text { color: var(--text-muted); font-size: .85rem; }
+
+    /* ── Perfil ──────────────────────────── */
+    .avatar {
+      width: 80px; height: 80px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), #7c3aed);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2rem; color: #fff; margin: 0 auto 1rem;
+    }
+    .profile-header { text-align: center; margin-bottom: 2rem; }
+
+    /* ── Contacto ────────────────────────── */
+    #contact-info p { margin: .5rem 0; }
+
+    /* ── Tabs (Dashboard) ────────────────── */
+    .tabs { display: flex; gap: .5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .tab-btn {
+      padding: .5rem 1.2rem; border-radius: var(--radius); border: 2px solid var(--border);
+      background: transparent; cursor: pointer; font-weight: 600; font-size: .9rem;
+      color: var(--text-muted); transition: all .2s;
+    }
+    .tab-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
   </style>
 </head>
 <body>
@@ -219,9 +270,21 @@
     <li><a href="#" class="nav-link" data-page="login" id="nav-login">Login</a></li>
     <li><a href="#" class="nav-link" data-page="register">Registro</a></li>
     <li><a href="#" class="nav-link" data-page="dashboard" id="nav-dashboard" style="display:none">Dashboard</a></li>
+    <li><a href="#" class="nav-link" data-page="offers">Ofertas 🔥</a></li>
+    <li><a href="#" class="nav-link" data-page="contact">Contacto</a></li>
+    <li><a href="#" class="nav-link" data-page="profile" id="nav-profile" style="display:none">Mi Perfil</a></li>
   </ul>
-  <div id="cart-icon" onclick="navigate('cart')">
-    🛒 <span id="cart-count">0</span>
+  <div style="display:flex; gap:1rem; align-items:center">
+    <div id="wishlist-icon" onclick="navigate('wishlist')" title="Lista de deseos"
+         style="position:relative; cursor:pointer; font-size:1.3rem">
+      ❤️ <span id="wishlist-count"
+               style="position:absolute; top:-8px; right:-10px; background:var(--warning); color:#fff;
+                      border-radius:50%; width:20px; height:20px; display:flex; align-items:center;
+                      justify-content:center; font-size:.7rem; font-weight:700">0</span>
+    </div>
+    <div id="cart-icon" onclick="navigate('cart')">
+      🛒 <span id="cart-count">0</span>
+    </div>
   </div>
 </nav>
 
@@ -482,6 +545,140 @@
     </div>
   </div>
 
+  <!-- OFERTAS ─────────────────────────────────────────────────────────────── -->
+  <div id="page-offers" class="page">
+    <div style="display:flex; align-items:center; gap:1rem; margin-bottom:1rem; flex-wrap:wrap">
+      <h1>🔥 Ofertas Especiales</h1>
+      <span class="badge badge-danger" style="font-size:.9rem; padding:.3rem .8rem">Tiempo limitado</span>
+    </div>
+    <div class="alert alert-danger show" id="offers-banner" style="margin-bottom:1.5rem">
+      ⚡ ¡Precios especiales por tiempo limitado! Aprovecha antes de que se acabe el stock.
+    </div>
+    <div id="offers-list" class="product-grid"></div>
+  </div>
+
+  <!-- WISHLIST ────────────────────────────────────────────────────────────── -->
+  <div id="page-wishlist" class="page">
+    <h1 style="margin-bottom:1.5rem">❤️ Lista de Deseos</h1>
+    <div id="wishlist-empty" class="empty-state" style="display:none; padding:3rem 0; text-align:center">
+      <div style="font-size:3rem; margin-bottom:1rem">💔</div>
+      <p style="margin-bottom:1rem">Tu lista de deseos está vacía.</p>
+      <a href="#" class="btn btn-primary" onclick="navigate('products')">Ver Productos</a>
+    </div>
+    <div id="wishlist-grid" class="product-grid"></div>
+  </div>
+
+  <!-- CONTACTO ────────────────────────────────────────────────────────────── -->
+  <div id="page-contact" class="page">
+    <div style="max-width:640px; margin:0 auto">
+      <h1 style="margin-bottom:.4rem; text-align:center">✉️ Contacto</h1>
+      <p style="text-align:center; color:var(--text-muted); margin-bottom:2rem">¿Tienes alguna consulta? Escríbenos y te responderemos pronto.</p>
+      <div class="card" style="margin-bottom:1.5rem">
+        <div class="alert alert-success" id="contact-success">✅ ¡Mensaje enviado! Te responderemos en 24–48 hrs.</div>
+        <div class="alert alert-danger"  id="contact-error">Por favor completa todos los campos requeridos.</div>
+        <form id="contact-form" onsubmit="handleContact(event)" novalidate>
+          <div class="form-row">
+            <div class="form-group" id="fg-contact-name">
+              <label for="contact-name">Nombre completo *</label>
+              <input type="text" id="contact-name" placeholder="Tu nombre" />
+              <div class="error-msg">El nombre es obligatorio.</div>
+            </div>
+            <div class="form-group" id="fg-contact-email">
+              <label for="contact-email">Correo electrónico *</label>
+              <input type="email" id="contact-email" placeholder="correo@ejemplo.com" />
+              <div class="error-msg">Ingresa un correo válido.</div>
+            </div>
+          </div>
+          <div class="form-group" id="fg-contact-subject">
+            <label for="contact-subject">Asunto *</label>
+            <select id="contact-subject">
+              <option value="">Selecciona un asunto</option>
+              <option value="consulta">Consulta general</option>
+              <option value="soporte">Soporte técnico</option>
+              <option value="reclamacion">Reclamación / Devolución</option>
+              <option value="sugerencia">Sugerencia de mejora</option>
+              <option value="otro">Otro</option>
+            </select>
+            <div class="error-msg">Selecciona un asunto.</div>
+          </div>
+          <div class="form-group" id="fg-contact-message">
+            <label for="contact-message">Mensaje *</label>
+            <textarea id="contact-message" rows="5" placeholder="Escribe tu mensaje aquí..."></textarea>
+            <div class="error-msg">El mensaje debe tener al menos 10 caracteres.</div>
+          </div>
+          <div style="display:flex; gap:1rem; justify-content:flex-end">
+            <button type="button" class="btn" style="background:var(--border);color:var(--text)"
+                    onclick="resetContactForm()" id="btn-contact-reset">Limpiar</button>
+            <button type="submit" class="btn btn-primary" id="btn-contact-send">📨 Enviar mensaje</button>
+          </div>
+        </form>
+      </div>
+      <div class="card" id="contact-info">
+        <h3 style="margin-bottom:1rem">📍 Información de contacto</h3>
+        <p>📧 <strong>Email:</strong> soporte@shopdemo.com</p>
+        <p>📞 <strong>Teléfono:</strong> +57 (1) 800-SHOPDEMO</p>
+        <p>🕐 <strong>Horario:</strong> Lunes a Viernes, 9am – 6pm</p>
+        <p>📍 <strong>Dirección:</strong> Calle 123 #45-67, Bogotá, Colombia</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PERFIL ──────────────────────────────────────────────────────────────── -->
+  <div id="page-profile" class="page">
+    <div style="max-width:520px; margin:0 auto">
+      <div class="alert alert-danger show" id="profile-not-logged">
+        Debes <a href="#" onclick="navigate('login')">iniciar sesión</a> para ver tu perfil.
+      </div>
+      <div id="profile-content" style="display:none">
+        <div class="profile-header">
+          <div class="avatar">👤</div>
+          <h1 id="profile-display-name" style="margin-bottom:.4rem">Mi Perfil</h1>
+          <span class="badge badge-info" id="profile-role-badge">user</span>
+        </div>
+        <div class="card">
+          <div class="alert alert-success" id="profile-save-success">✅ ¡Perfil actualizado correctamente!</div>
+          <div class="alert alert-danger"  id="profile-save-error">El nombre es obligatorio.</div>
+          <form id="profile-form" onsubmit="handleProfileSave(event)" novalidate>
+            <div class="form-group" id="fg-profile-name">
+              <label for="profile-name">Nombre completo</label>
+              <input type="text" id="profile-name" placeholder="Tu nombre" />
+              <div class="error-msg">El nombre es obligatorio.</div>
+            </div>
+            <div class="form-group">
+              <label for="profile-email">Correo electrónico</label>
+              <input type="email" id="profile-email" readonly
+                     style="background:#f1f5f9; cursor:not-allowed" />
+              <div style="font-size:.78rem; color:var(--text-muted); margin-top:.25rem">El correo no puede modificarse.</div>
+            </div>
+            <div class="form-group">
+              <label for="profile-phone">Teléfono</label>
+              <input type="tel" id="profile-phone" placeholder="+57 300 000 0000" />
+            </div>
+            <div class="form-group">
+              <label for="profile-bio">Descripción breve</label>
+              <textarea id="profile-bio" rows="3" placeholder="Cuéntanos algo sobre ti..."></textarea>
+            </div>
+            <div class="form-group">
+              <label for="profile-country">País</label>
+              <select id="profile-country">
+                <option value="">Selecciona tu país</option>
+                <option value="CO">Colombia</option>
+                <option value="MX">México</option>
+                <option value="AR">Argentina</option>
+                <option value="ES">España</option>
+                <option value="US">Estados Unidos</option>
+              </select>
+            </div>
+            <div style="display:flex; gap:1rem; justify-content:flex-end; margin-top:1rem">
+              <button type="button" class="btn btn-danger btn-sm" onclick="handleLogout()">🚪 Cerrar sesión</button>
+              <button type="submit" class="btn btn-success" id="btn-save-profile">💾 Guardar cambios</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
 </main>
 
 <!-- ─── Modal Producto ─────────────────────────────────────────────────────── -->
@@ -505,6 +702,7 @@
 const state = {
   products: [],
   cart: [],
+  wishlist: [],
   currentUser: null,
   currentPage: 'home',
 };
@@ -546,6 +744,9 @@ function navigate(page) {
   if (page === 'cart') renderCart();
   if (page === 'home') renderFeaturedProducts();
   if (page === 'dashboard') renderDashboard();
+  if (page === 'offers') renderOffers();
+  if (page === 'wishlist') renderWishlistPage();
+  if (page === 'profile') renderProfile();
 
   window.scrollTo(0, 0);
 }
@@ -594,6 +795,11 @@ function productCardHTML(p) {
           <button class="btn btn-sm" style="background:var(--border);color:var(--text)" onclick="showProduct(${p.id})">
             👁 Ver
           </button>
+          <button class="btn-wish ${state.wishlist.includes(p.id) ? 'wished' : ''}" id="btn-wish-${p.id}"
+                  onclick="toggleWishlist(${p.id})"
+                  title="${state.wishlist.includes(p.id) ? 'Quitar de deseos' : 'Agregar a deseos'}">
+            ${state.wishlist.includes(p.id) ? '❤️' : '🤍'}
+          </button>
         </div>
       </div>
     </div>
@@ -631,9 +837,29 @@ function showProduct(id) {
     <div id="modal-product-description" style="margin:1rem 0; padding:1rem; background:var(--bg); border-radius:var(--radius); font-size:.9rem; color:var(--text-muted)">
       Producto de alta calidad de la categoría ${p.category}. Garantía de 2 años incluida.
     </div>
-    <button class="btn btn-primary" style="width:100%" onclick="addToCart(${p.id}); closeModal()">
+    <button class="btn btn-primary" style="width:100%; margin-bottom:.5rem" onclick="addToCart(${p.id}); closeModal()">
       🛒 Agregar al carrito
     </button>
+    <button class="btn-wish ${state.wishlist.includes(p.id) ? 'wished' : ''}" style="width:100%; padding:.6rem; font-size:.9rem"
+            id="modal-wish-btn"
+            onclick="toggleWishlist(${p.id}); var b=document.getElementById('modal-wish-btn'); b.classList.toggle('wished',state.wishlist.includes(${p.id})); b.textContent=state.wishlist.includes(${p.id})?'❤️ En tu lista de deseos':'🤍 Agregar a deseos'">
+      ${state.wishlist.includes(p.id) ? '❤️ En tu lista de deseos' : '🤍 Agregar a deseos'}
+    </button>
+    <div style="margin-top:1.5rem">
+      <h3 id="modal-reviews-title" style="margin-bottom:.5rem; font-size:1rem">💬 Reseñas de clientes</h3>
+      <div id="modal-reviews-list">
+        ${(REVIEWS_MOCK[p.id] || []).map(r => `
+          <div class="review">
+            <div class="review-header">
+              <span class="review-author">${r.author}</span>
+              <span class="review-date">${r.date}</span>
+            </div>
+            <div class="review-stars">${'⭐'.repeat(r.stars)} ${r.stars}/5</div>
+            <div class="review-text">${r.text}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
   `;
   document.getElementById('product-modal').classList.add('open');
 }
@@ -782,6 +1008,7 @@ function handleLogin(e) {
 
   document.getElementById('nav-login').style.display = 'none';
   document.getElementById('nav-dashboard').style.display = 'block';
+  document.getElementById('nav-profile').style.display = 'block';
 
   showToast(`👋 Bienvenido, ${user.name}!`, 'success');
   setTimeout(() => navigate('dashboard'), 1000);
@@ -791,6 +1018,7 @@ function handleLogout() {
   state.currentUser = null;
   document.getElementById('nav-login').style.display = 'block';
   document.getElementById('nav-dashboard').style.display = 'none';
+  document.getElementById('nav-profile').style.display = 'none';
   navigate('home');
   showToast('👋 Sesión cerrada correctamente');
 }
@@ -875,6 +1103,207 @@ function showToast(msg, type = '') {
   toast.textContent = msg;
   container.appendChild(toast);
   setTimeout(() => toast.remove(), 3500);
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// WISHLIST
+// ═══════════════════════════════════════════════════════════════════
+function toggleWishlist(id) {
+  const idx = state.wishlist.indexOf(id);
+  const p = PRODUCTS.find(x => x.id === id);
+  if (idx === -1) {
+    state.wishlist.push(id);
+    showToast(`❤️ "${p.name}" agregado a deseos`, 'success');
+  } else {
+    state.wishlist.splice(idx, 1);
+    showToast(`🤍 "${p.name}" quitado de deseos`);
+  }
+  updateWishlistCount();
+  // Actualizar botón en el listado si está visible
+  const btn = document.getElementById(`btn-wish-${id}`);
+  if (btn) {
+    const wished = state.wishlist.includes(id);
+    btn.classList.toggle('wished', wished);
+    btn.textContent = wished ? '❤️' : '🤍';
+  }
+}
+
+function updateWishlistCount() {
+  document.getElementById('wishlist-count').textContent = state.wishlist.length;
+}
+
+function renderWishlistPage() {
+  const grid    = document.getElementById('wishlist-grid');
+  const emptyEl = document.getElementById('wishlist-empty');
+  const items   = PRODUCTS.filter(p => state.wishlist.includes(p.id));
+  if (items.length === 0) {
+    grid.innerHTML = '';
+    emptyEl.style.display = 'block';
+    return;
+  }
+  emptyEl.style.display = 'none';
+  grid.innerHTML = items.map(p => productCardHTML(p)).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// DATOS: OFERTAS Y RESEÑAS
+// ═══════════════════════════════════════════════════════════════════
+const OFFERS = [
+  { productId: 3, originalPrice: 599.99, discount: 25 },
+  { productId: 1, originalPrice: 1599.99, discount: 19 },
+  { productId: 5, originalPrice: 279.99, discount: 29 },
+  { productId: 2, originalPrice: 119.99, discount: 25 },
+];
+
+const REVIEWS_MOCK = {
+  1: [
+    { author: 'Carlos M.',    stars: 5, text: 'Excelente laptop, muy rápida y con buena batería. La recomiendo totalmente.',  date: '2026-03-10' },
+    { author: 'Ana López',    stars: 4, text: 'Buen rendimiento, aunque el precio es elevado. La pantalla es espectacular.',  date: '2026-02-28' },
+    { author: 'Roberto S.',   stars: 5, text: 'La mejor laptop que he tenido. Vale cada centavo.',                            date: '2026-03-20' },
+  ],
+  2: [
+    { author: 'Miguel T.',    stars: 5, text: 'El mejor teclado mecánico que probé. El sonido al teclear es increíble.',      date: '2026-03-15' },
+    { author: 'Laura V.',     stars: 4, text: 'Buen teclado, aunque hubiese agradecido que incluyeran un palm rest.',         date: '2026-03-01' },
+  ],
+  3: [
+    { author: 'Diego R.',     stars: 5, text: 'Los colores son impresionantes. La resolución 4K es simplemente brutal.',      date: '2026-03-18' },
+    { author: 'Sofía K.',     stars: 4, text: 'Muy buena imagen, solo el stand podría ser más ajustable en altura.',          date: '2026-03-05' },
+    { author: 'Pablo A.',     stars: 5, text: 'Llegó antes de lo esperado y funciona de maravilla. Compra perfecta.',         date: '2026-02-20' },
+  ],
+  4: [
+    { author: 'Fernanda G.',  stars: 4, text: 'Buena conexión inalámbrica y la batería dura muchísimo.',                      date: '2026-03-22' },
+    { author: 'Juan C.',      stars: 4, text: 'Muy cómodo para uso prolongado. Excelente precio.',                            date: '2026-03-08' },
+  ],
+  5: [
+    { author: 'Isabella M.',  stars: 5, text: 'Sonido espectacular. La reducción de ruido activa es increíble.',              date: '2026-03-25' },
+    { author: 'Andrés F.',    stars: 5, text: 'Los mejores auriculares que he tenido. 100% recomendados.',                   date: '2026-03-12' },
+    { author: 'Valentina R.', stars: 4, text: 'Muy buen sonido, aunque hubiese preferido más duración de batería.',           date: '2026-02-15' },
+  ],
+  6: [
+    { author: 'Marco T.',     stars: 4, text: 'Buena imagen Full HD. Perfecto para videollamadas de trabajo.',                date: '2026-03-20' },
+    { author: 'Camila N.',    stars: 4, text: 'Buen desempeño general. La instalación fue muy sencilla.',                    date: '2026-03-03' },
+  ],
+};
+
+// ═══════════════════════════════════════════════════════════════════
+// OFERTAS
+// ═══════════════════════════════════════════════════════════════════
+function renderOffers() {
+  const list = document.getElementById('offers-list');
+  list.innerHTML = OFFERS.map(offer => {
+    const p = PRODUCTS.find(x => x.id === offer.productId);
+    if (!p) return '';
+    return `
+      <div class="product-card offer-card" id="offer-product-${p.id}" data-product-id="${p.id}">
+        <div class="offer-badge">−${offer.discount}%</div>
+        <div class="product-img">${p.icon}</div>
+        <div class="product-info">
+          <div class="product-name">${p.name}</div>
+          <div class="product-category">${p.category}</div>
+          <div class="product-rating">${'⭐'.repeat(Math.round(p.rating))} ${p.rating}</div>
+          <div style="margin:.4rem 0">
+            <span class="price-original" id="offer-original-price-${p.id}">$${offer.originalPrice.toFixed(2)}</span>
+            <span class="price-offer" id="offer-price-${p.id}">$${p.price.toFixed(2)}</span>
+          </div>
+          <div class="product-stock">📦 Stock: ${p.stock} unidades</div>
+          <div class="product-actions">
+            <button class="btn btn-danger btn-sm" onclick="addToCart(${p.id})" id="btn-offer-add-${p.id}">
+              🛒 Comprar oferta
+            </button>
+            <button class="btn btn-sm" style="background:var(--border);color:var(--text)" onclick="showProduct(${p.id})">
+              👁 Ver detalles
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// CONTACTO
+// ═══════════════════════════════════════════════════════════════════
+function handleContact(e) {
+  e.preventDefault();
+  let valid = true;
+  const fields = [
+    { id: 'contact-name',    fg: 'fg-contact-name',    check: v => v.trim().length >= 2 },
+    { id: 'contact-email',   fg: 'fg-contact-email',   check: v => /^[^@]+@[^@]+\.[^@]+$/.test(v) },
+    { id: 'contact-subject', fg: 'fg-contact-subject', check: v => v !== '' },
+    { id: 'contact-message', fg: 'fg-contact-message', check: v => v.trim().length >= 10 },
+  ];
+  fields.forEach(f => {
+    const el = document.getElementById(f.id);
+    const fg = document.getElementById(f.fg);
+    fg.classList.remove('error');
+    if (!f.check(el.value)) { fg.classList.add('error'); valid = false; }
+  });
+
+  const errEl = document.getElementById('contact-error');
+  const sucEl = document.getElementById('contact-success');
+  errEl.classList.toggle('show', !valid);
+  if (!valid) return;
+
+  sucEl.classList.add('show');
+  errEl.classList.remove('show');
+  document.getElementById('contact-form').reset();
+  showToast('📨 Mensaje enviado correctamente', 'success');
+  setTimeout(() => sucEl.classList.remove('show'), 5000);
+}
+
+function resetContactForm() {
+  document.getElementById('contact-form').reset();
+  ['fg-contact-name', 'fg-contact-email', 'fg-contact-subject', 'fg-contact-message'].forEach(id => {
+    document.getElementById(id).classList.remove('error');
+  });
+  document.getElementById('contact-success').classList.remove('show');
+  document.getElementById('contact-error').classList.remove('show');
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// PERFIL
+// ═══════════════════════════════════════════════════════════════════
+function renderProfile() {
+  const notLogged = document.getElementById('profile-not-logged');
+  const content   = document.getElementById('profile-content');
+  if (!state.currentUser) {
+    notLogged.style.display = 'block';
+    content.style.display   = 'none';
+    return;
+  }
+  notLogged.style.display = 'none';
+  content.style.display   = 'block';
+  document.getElementById('profile-display-name').textContent = state.currentUser.name;
+  document.getElementById('profile-role-badge').textContent   = state.currentUser.role;
+  document.getElementById('profile-name').value    = state.currentUser.name;
+  document.getElementById('profile-email').value   = state.currentUser.email;
+  document.getElementById('profile-phone').value   = state.currentUser.phone   || '';
+  document.getElementById('profile-bio').value     = state.currentUser.bio     || '';
+  document.getElementById('profile-country').value = state.currentUser.country || '';
+  document.getElementById('profile-save-success').classList.remove('show');
+  document.getElementById('profile-save-error').classList.remove('show');
+}
+
+function handleProfileSave(e) {
+  e.preventDefault();
+  if (!state.currentUser) return;
+  const name = document.getElementById('profile-name').value.trim();
+  const fg = document.getElementById('fg-profile-name');
+  const sucEl = document.getElementById('profile-save-success');
+  const errEl = document.getElementById('profile-save-error');
+  fg.classList.remove('error');
+  sucEl.classList.remove('show');
+  errEl.classList.remove('show');
+  if (!name) { fg.classList.add('error'); errEl.classList.add('show'); return; }
+
+  state.currentUser.name    = name;
+  state.currentUser.phone   = document.getElementById('profile-phone').value.trim();
+  state.currentUser.bio     = document.getElementById('profile-bio').value.trim();
+  state.currentUser.country = document.getElementById('profile-country').value;
+  document.getElementById('profile-display-name').textContent = name;
+  sucEl.classList.add('show');
+  setTimeout(() => sucEl.classList.remove('show'), 3000);
+  showToast('✅ Perfil actualizado', 'success');
 }
 
 // ═══════════════════════════════════════════════════════════════════
