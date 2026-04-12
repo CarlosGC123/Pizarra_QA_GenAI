@@ -135,12 +135,12 @@ export const InstructionInput: React.FC<Props> = ({ onSend, isProcessing, isConn
       <div
         style={{
           display: 'flex',
-          gap: 10,
-          alignItems: 'flex-end',
+          gap: 8,
+          alignItems: 'center',
           background: '#f8fafc',
           border: '2px solid #e2e8f0',
-          borderRadius: 12,
-          padding: '8px 12px',
+          borderRadius: 10,
+          padding: '4px 10px',
           transition: 'border-color .2s',
         }}
         onFocus={() => (document.querySelector('.input-wrapper') as HTMLElement)?.style.setProperty('border-color', '#2563eb')}
@@ -160,14 +160,14 @@ export const InstructionInput: React.FC<Props> = ({ onSend, isProcessing, isConn
               : '🗣️ Escribe tu instrucción en lenguaje natural... (Enter para enviar)'
           }
           disabled={!isConnected || isProcessing}
-          rows={2}
+          rows={1}
           style={{
             flex: 1,
             background: 'transparent',
             border: 'none',
             outline: 'none',
             resize: 'none',
-            fontSize: '0.95rem',
+            fontSize: '0.88rem',
             color: '#1e293b',
             lineHeight: 1.5,
             fontFamily: 'inherit',
@@ -181,10 +181,11 @@ export const InstructionInput: React.FC<Props> = ({ onSend, isProcessing, isConn
             color: '#fff',
             border: 'none',
             borderRadius: 8,
-            padding: '8px 18px',
+            height: 32,
+            padding: '0 14px',
             cursor: 'pointer',
             fontWeight: 700,
-            fontSize: '0.9rem',
+            fontSize: '0.82rem',
             opacity: !value.trim() || isProcessing || !isConnected ? 0.5 : 1,
             transition: 'opacity .2s',
             flexShrink: 0,
@@ -203,7 +204,7 @@ export const InstructionInput: React.FC<Props> = ({ onSend, isProcessing, isConn
         )}
       </div>
 
-      <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: 4, paddingLeft: 2 }}>
+      <div style={{ fontSize: '0.68rem', color: '#94a3b8', marginTop: 2, paddingLeft: 2 }}>
         {IS_V2
           ? '💡 Tip: Enter para enviar · Shift+Enter para nueva línea · 🎤 un turno · 🎙️ Continuo para modo permanente'
           : '💡 Tip: Enter para enviar · Shift+Enter para nueva línea · Escribe para ver sugerencias'}

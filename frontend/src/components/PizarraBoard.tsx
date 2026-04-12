@@ -83,34 +83,33 @@ export const PizarraBoard: React.FC = () => {
           gridColumn: '1 / -1',
           background: 'linear-gradient(135deg, #1e1b4b, #312e81)',
           color: '#fff',
-          padding: '12px 24px',
+          padding: '7px 20px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           boxShadow: '0 2px 12px rgba(0,0,0,.25)',
         }}
       >
-        <div>
-          <h1 style={{ fontSize: '1.4rem', fontWeight: 800, margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <h1 style={{ fontSize: '1.15rem', fontWeight: 800, margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
             🖊️ Pizarra Interactiva QA
             <span
               style={{
-                fontSize: '0.65rem',
+                fontSize: '0.6rem',
                 fontWeight: 700,
                 background: IS_V2 ? '#7c3aed' : 'rgba(255,255,255,.2)',
                 color: '#fff',
                 borderRadius: 4,
-                padding: '2px 7px',
+                padding: '2px 6px',
                 letterSpacing: '0.05em',
-                verticalAlign: 'middle',
               }}
             >
               {IS_V2 ? '🎤 v2.0' : 'v1.0'}
             </span>
           </h1>
-          <p style={{ fontSize: '0.78rem', opacity: 0.7, margin: 0 }}>
-            Automatización conversacional de pruebas con Inteligencia Artificial
-          </p>
+          <span style={{ fontSize: '0.72rem', opacity: 0.55, borderLeft: '1px solid rgba(255,255,255,.2)', paddingLeft: 10 }}>
+            Automatización conversacional de pruebas con IA
+          </span>
         </div>
 
         {/* Conexión */}
@@ -179,7 +178,7 @@ export const PizarraBoard: React.FC = () => {
               onClick={() => setActiveTab(tab)}
               style={{
                 flex: 1,
-                padding: '10px',
+                padding: '7px',
                 border: 'none',
                 background: activeTab === tab ? '#f8fafc' : '#fff',
                 borderBottom: activeTab === tab ? '2px solid #2563eb' : '2px solid transparent',
@@ -252,19 +251,49 @@ export const PizarraBoard: React.FC = () => {
       </div>
 
       {/* ── Panel Derecho: SUT Viewer ─────────────────── */}
-      <div style={{ overflow: 'hidden', padding: '12px' }}>
-        <SutViewer
-          screenshot={currentScreenshot}
-          onRefresh={requestScreenshot}
-          isConnected={isConnected}
-        />
+      <div style={{ overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+        {/* Mini barra superior del SUT */}
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          padding: '3px 10px',
+          background: '#1e293b',
+          flexShrink: 0,
+        }}>
+          <span style={{ fontSize: '0.72rem', color: '#64748b' }}>🔴 🟡 🟢&nbsp;&nbsp;ShopDemo — Vista del SUT</span>
+          <button
+            onClick={requestScreenshot}
+            disabled={!isConnected}
+            title="Actualizar captura"
+            style={{
+              background: 'transparent',
+              border: '1px solid #334155',
+              color: '#94a3b8',
+              borderRadius: 5,
+              padding: '1px 8px',
+              cursor: isConnected ? 'pointer' : 'not-allowed',
+              fontSize: '0.7rem',
+              opacity: isConnected ? 1 : 0.4,
+            }}
+          >
+            🔄 Capturar
+          </button>
+        </div>
+        <div style={{ flex: 1, overflow: 'hidden' }}>
+          <SutViewer
+            screenshot={currentScreenshot}
+            onRefresh={requestScreenshot}
+            isConnected={isConnected}
+          />
+        </div>
       </div>
 
       {/* ── Footer: Input de instrucciones ───────────── */}
       <div
         style={{
           gridColumn: '1 / -1',
-          padding: '12px 20px',
+          padding: '6px 16px',
           background: '#fff',
           borderTop: '2px solid #e2e8f0',
           boxShadow: '0 -2px 12px rgba(0,0,0,.06)',
